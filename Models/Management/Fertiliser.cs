@@ -4,6 +4,7 @@ using System.Linq;
 using APSIM.Core;
 using APSIM.Shared.Utilities;
 using Models.Core;
+using Models.Soils.Nutrients;
 using Models.Functions;
 using Models.Soils;
 
@@ -26,6 +27,12 @@ public class Fertiliser : Model, IStructureDependency
 
     /// <summary>The summary</summary>
     [Link] private readonly ISummary summary = null;
+
+    /// <summary>The optional floodwater model. Fertiliser applied at the surface of a flooded field goes into the floodwater.</summary>
+    [Link(IsOptional = true)] private readonly Floodwater floodwater = null;
+
+    /// <summary>The floodwater model (null if none).</summary>
+    internal Floodwater Floodwater => floodwater;
 
     /// <summary>Collection of solutes</summary>
     [Link] private readonly ISolute[] solutes = null;
@@ -76,7 +83,8 @@ public class Fertiliser : Model, IStructureDependency
                 FertiliserPool.Apply(amount, depth, depthBottom, cumThickness, solutesToApply,
                                      summary: doOutput ? summary : null,
                                      fertiliser: this,
-                                     fertiliserTypeName: type);
+                                     fertiliserTypeName: type,
+                                     floodwater: floodwater);
                 NitrogenApplied += amount;
             }
             else
